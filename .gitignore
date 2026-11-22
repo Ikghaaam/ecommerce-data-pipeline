@@ -1,0 +1,21 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Pytest & tests cache
+.pytest_cache/
+
+# Generated data & SQLite warehouse
+data/warehouse.db
+data/raw/
+data/quarantine/
+
+# Generated outputs & reports
+outputs/
+reports/
+
+# Virtual environments
+venv/
+.env/
+
