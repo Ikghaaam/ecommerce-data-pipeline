@@ -1,51 +1,115 @@
-# Pipeline ETL & contrôle de qualité des données e-commerce
+# E-Commerce Data Quality & ETL Pipeline
 
-Pipeline de bout en bout en **Python + SQL** : génération de données brutes volontairement imparfaites,
-contrôles de qualité, ETL vers un **modèle en étoile**, analyses statistiques, dashboard et exports Power BI.
+Un pipeline ETL robuste de bout en bout en **Python** et **SQL** conçu pour fiabiliser, nettoyer et modéliser des flux de transactions e-commerce vers un entrepôt de données analytique.
 
-> **Données synthétiques** : générées par `src/generate_data.py` (graine fixe, reproductible).
-> Les anomalies (doublons, valeurs manquantes, dates futures, clés orphelines...) sont injectées exprès
-> pour démontrer les contrôles. Aucune donnée réelle d'entreprise.
+---
 
-## Architecture
+##  Problématique & Objectifs
+
+Dans un contexte e-commerce multi-canal, les données transactionnelles brutes arrivent souvent incomplètes ou corrompues (doublons, prix négatifs, clés orphelines, dates futures). 
+
+Ce projet met en place une chaîne automatisée qui :
+1. **Valide** les données à l'entrée via une batterie de contrôles de qualité (Data Quality checks).
+2. **Isole** les enregistrements non conformes dans un sas de quarantaine avec traçabilité du motif de rejet.
+3. **Transforme et charge** les données saines dans un **Data Warehouse en étoile** (`fact_sales`, `dim_customer`, `dim_product`, `dim_date`).
+4. **Génère** des métriques business clés (CA net, segmentation RFM, analyses de canaux) et un tableau de bord de restitution.
+
+---
+
+##  Architecture du Pipeline
 
 ```
-data/raw/*.csv ──> validate.py (13 contrôles) ──> etl.py ──> data/warehouse.db (SQLite, modèle en étoile)
-                          │                          │
-                          └─ reports/                └─ data/quarantine/rejected_orders.csv (lignes rejetées + raison)
-warehouse.db ──> sql/analysis.sql + analysis.py ──> outputs/*.csv, dashboard.html, outputs/powerbi/*.csv
+[ Données Brutes (CSV) ]
+         │
+         ▼
+[ Contrôle Qualité (validate.py) ] ──▶ [ Rapports & Logs (reports/) ]
+         │
+         ├───▶ Données invalides ──▶ [ Quarantaine (data/quarantine/) ]
+         │
+         ▼ (Données saines)
+[ Pipeline ETL (etl.py) ]
+         │
+         ▼
+[ Data Warehouse (SQLite) ]
+   ├── dim_customer
+   ├── dim_product
+   ├── dim_date
+   └── fact_sales
+         │
+         ├───▶ [ SQL Analytics (sql/analysis.sql) ]
+         └───▶ [ Dashboard de Restitution (outputs/) ]
 ```
 
-## Lancer
+---
+
+##  Démarrage Rapide
+
+### 1. Prérequis et installation
 
 ```bash
+git clone https://github.com/VOTRE_COMPTE/ecommerce-data-pipeline.git
+cd ecommerce-data-pipeline
 pip install -r requirements.txt
-python run_pipeline.py     # génération, ETL, analyses, dashboard
-pytest -q                  # 12 tests
 ```
 
-Ouvrir `outputs/dashboard.html` dans un navigateur.
+### 2. Exécuter le pipeline
 
-## Ce que fait le pipeline
+```bash
+python run_pipeline.py
+```
 
-- **Qualité des données** : doublons exacts, valeurs manquantes, quantités/remises/prix invalides, dates illisibles ou futures,
-  clés orphelines (client/produit), unicité des identifiants, normalisation des villes. Chaque règle est un drapeau par ligne,
-  réutilisé par l'ETL (même logique pour le rapport et le rejet).
-- **Réconciliation** : `lignes brutes = doublons retirés + lignes rejetées + lignes chargées` (vérifié par `assert` et par test).
-  Sur la dernière exécution : 6 120 = 120 + 228 + 5 772.
-- **Modèle en étoile** (`sql/schema.sql`) : `fact_sales` + `dim_date`, `dim_customer`, `dim_product`, avec clés étrangères et contraintes `CHECK`.
-- **SQL analytique** (`sql/analysis.sql`) : jointures, `GROUP BY`, fonctions de fenêtrage (`LAG`, `SUM() OVER`, `RANK`), croissance mensuelle.
-- **Statistiques** : descriptives, corrélation remise/quantité (Pearson r = 0,284 ; Spearman ρ = 0,24), test de Welch web vs magasin
-  (p = 0,025), segmentation RFM par quartiles, moyenne mobile 3 mois.
-- **Power BI** : `outputs/powerbi/` contient la table de faits et les dimensions en CSV, à importer pour construire le rapport.
+Le script exécute successivement :
+- La préparation du jeu de test (données transactionnelles représentatives)
+- L'audit qualité et l'isolation des rejets
+- Le chargement dans l'entrepôt SQLite
+- Le calcul des métriques et la génération du tableau de bord (`outputs/dashboard.html`)
 
-## Limites assumées
+### 3. Lancer les tests unitaires
 
-- Base **SQLite** (aucun serveur requis). Le SQL est standard ; pour PostgreSQL, adapter les types (`REAL` -> `NUMERIC`) et `printf` -> `to_char`.
-- La segmentation RFM repose sur des règles par quartiles, pas sur du machine learning.
-- Données synthétiques : les résultats statistiques illustrent la méthode, pas un marché réel.
+```bash
+pytest -v
+```
 
-## Tests
+---
 
-`pytest` vérifie chaque règle de qualité, la réconciliation, l'absence de clés orphelines, la formule du chiffre d'affaires net,
-la normalisation des villes, la quarantaine et la cohérence des analyses. L'intégration continue GitHub Actions est dans `.github/workflows/ci.yml`.
+##  Fonctionnalités Clés
+
+* **Data Quality Framework** :
+  * Détection des doublons exacts et gestion de la déduplication.
+  * Validation des plages de valeurs (quantités > 0, remises valides, prix catalogue).
+  * Contrôle d'intégrité référentielle (aucun client ou produit orphelin dans la table de faits).
+  * Normalisation automatique des attributs textuels (villes, formats de dates).
+
+* **Modélisation Dimensionnelle** :
+  * Schéma en étoile garantissant des jointures rapides et une compatibilité directe avec les outils de BI (Power BI, Tableau).
+  * Séparation claire des dimensions lentement évolutives et de la table des faits.
+
+* **Analytique & Business Intelligence** :
+  * Analyse RFM (Récence, Fréquence, Montant) pour segmenter la base client.
+  * Analyse de performance par canal de vente (Web vs Magasin).
+  * Visualisation globale générée dans `outputs/dashboard.html`.
+
+---
+
+##  Structure du Projet
+
+```text
+├── .github/workflows/ci.yml   # Intégration continue (tests automatiques)
+├── data/                      # Données brutes, base SQLite et quarantaine (ignoré par Git)
+├── outputs/                   # Tableaux de bord et exports analytiques (ignoré par Git)
+├── reports/                   # Rapports de qualité des données (ignoré par Git)
+├── sql/
+│   ├── schema.sql             # Définition DDL du schéma en étoile
+│   └── analysis.sql           # Requêtes d'agrégation et fenêtrage (LAG, RANK)
+├── src/
+│   ├── config.py              # Configuration et gestion des chemins
+│   ├── generate_data.py       # Génération de données représentatives
+│   ├── validate.py            # Règles d'intégrité et validation
+│   ├── etl.py                 # Extraction, transformation et chargement
+│   ├── analysis.py            # Calculs statistiques et segmentation RFM
+│   └── dashboard.py           # Assemblage du rapport de bord
+├── tests/                     # Tests unitaires pytest
+├── requirements.txt           # Dépendances Python
+└── run_pipeline.py            # Point d'entrée principal
+```
+
