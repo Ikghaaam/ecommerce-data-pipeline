@@ -1,0 +1,83 @@
+table controles_qualite
+	lineageTag: 041c2c9e-b760-53f4-a03e-90b07eb0a005
+
+	measure 'Lignes en échec' = SUM(controles_qualite[failed_rows])
+		formatString: #,0
+		lineageTag: 0784eaaf-00d5-5a13-a7c7-e377fcd4f058
+
+	column table
+		dataType: string
+		lineageTag: f711e693-cfab-5f37-a899-17342af5b4e3
+		summarizeBy: none
+		sourceColumn: table
+
+		annotation SummarizationSetBy = User
+
+	column check
+		dataType: string
+		lineageTag: 4af8477a-39bb-56ca-81c0-a9d519e17a9f
+		summarizeBy: none
+		sourceColumn: check
+
+		annotation SummarizationSetBy = User
+
+	column description
+		dataType: string
+		lineageTag: da322f95-24f8-5809-9368-64e4e53a947c
+		summarizeBy: none
+		sourceColumn: description
+
+		annotation SummarizationSetBy = User
+
+	column severity
+		dataType: string
+		lineageTag: fcbefb67-cb99-5078-a7d7-3f492aad0075
+		summarizeBy: none
+		sourceColumn: severity
+
+		annotation SummarizationSetBy = User
+
+	column failed_rows
+		dataType: int64
+		lineageTag: b2e9faa9-73a3-52ff-b7f9-cc749ed8c0de
+		summarizeBy: none
+		sourceColumn: failed_rows
+
+		annotation SummarizationSetBy = User
+
+	column total_rows
+		dataType: int64
+		lineageTag: a1413f46-41ff-5b80-b7eb-73d48f809b63
+		summarizeBy: none
+		sourceColumn: total_rows
+
+		annotation SummarizationSetBy = User
+
+	column pass_rate_pct
+		dataType: double
+		formatString: 0.00
+		lineageTag: 3771b19f-29f2-5178-9ae6-739c03e125ee
+		summarizeBy: none
+		sourceColumn: pass_rate_pct
+
+		annotation SummarizationSetBy = User
+
+	column status
+		dataType: string
+		lineageTag: 19c94066-de5c-5741-ad31-91c1a670f07a
+		summarizeBy: none
+		sourceColumn: status
+
+		annotation SummarizationSetBy = User
+
+	partition controles_qualite = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(File.Contents(DossierProjet & "\reports\data_quality_checks.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+					Entetes = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+					Types = Table.TransformColumnTypes(Entetes, {{"table", type text}, {"check", type text}, {"description", type text}, {"severity", type text}, {"failed_rows", Int64.Type}, {"total_rows", Int64.Type}, {"pass_rate_pct", type number}, {"status", type text}}, "en-US")
+				in
+					Types
+
+	annotation PBI_ResultType = Table

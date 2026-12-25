@@ -1,0 +1,202 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "b7ff6b5fd215a624eadd",
+  "position": {
+    "x": 536,
+    "y": 190,
+    "z": 7000,
+    "height": 514,
+    "width": 724,
+    "tabOrder": 7000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "controles_qualite"
+                    }
+                  },
+                  "Property": "table"
+                }
+              },
+              "queryRef": "controles_qualite.table",
+              "nativeQueryRef": "table",
+              "displayName": "Table"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "controles_qualite"
+                    }
+                  },
+                  "Property": "description"
+                }
+              },
+              "queryRef": "controles_qualite.description",
+              "nativeQueryRef": "description",
+              "displayName": "Contrôle"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "controles_qualite"
+                    }
+                  },
+                  "Property": "severity"
+                }
+              },
+              "queryRef": "controles_qualite.severity",
+              "nativeQueryRef": "severity",
+              "displayName": "Gravité"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "controles_qualite"
+                    }
+                  },
+                  "Property": "Lignes en échec"
+                }
+              },
+              "queryRef": "controles_qualite.Lignes en échec",
+              "nativeQueryRef": "Lignes en échec"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "controles_qualite"
+                    }
+                  },
+                  "Property": "pass_rate_pct"
+                }
+              },
+              "queryRef": "controles_qualite.pass_rate_pct",
+              "nativeQueryRef": "pass_rate_pct",
+              "displayName": "Réussite (%)"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "controles_qualite"
+                    }
+                  },
+                  "Property": "status"
+                }
+              },
+              "queryRef": "controles_qualite.status",
+              "nativeQueryRef": "status",
+              "displayName": "Statut"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "controles_qualite"
+                  }
+                },
+                "Property": "Lignes en échec"
+              }
+            },
+            "direction": "Descending"
+          }
+        ],
+        "isDefaultSort": false
+      }
+    },
+    "visualContainerObjects": {
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#FFFFFF'"
+                    }
+                  }
+                }
+              }
+            },
+            "transparency": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Détail des contrôles'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "11D"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#1D2733'"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

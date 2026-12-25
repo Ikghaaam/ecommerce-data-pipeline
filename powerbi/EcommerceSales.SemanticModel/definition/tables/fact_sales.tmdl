@@ -1,0 +1,198 @@
+table fact_sales
+	lineageTag: 7f54292b-c28e-5241-b290-28abb93a1450
+
+	/// Chiffre d'affaires après remise
+	measure 'CA net' = SUM(fact_sales[net_revenue])
+		formatString: #,0
+		lineageTag: 822cd237-ef28-5d67-86ab-4e3c1e2e168a
+
+	measure Commandes = COUNTROWS(fact_sales)
+		formatString: #,0
+		lineageTag: 3429c976-e6ec-59cb-aaa4-9e6dc4e002fd
+
+	/// Clients ayant passé au moins une commande
+	measure 'Clients actifs' = DISTINCTCOUNT(fact_sales[customer_key])
+		formatString: #,0
+		lineageTag: cdb153db-7668-58db-9b2b-7c78fef6570c
+
+	measure 'Panier moyen' = DIVIDE([CA net], [Commandes])
+		formatString: #,0.00
+		lineageTag: c7388bfb-a9a6-517c-a19a-20c27c08279f
+
+	measure 'Unités vendues' = SUM(fact_sales[quantity])
+		formatString: #,0
+		lineageTag: 573105b3-3f58-5fbf-86e2-7ffa661518f3
+
+	/// Unités par commande
+	measure 'Quantité moyenne' = AVERAGE(fact_sales[quantity])
+		formatString: #,0.00
+		lineageTag: 30b3bc23-13b3-59ae-bb3c-33034ef1fb86
+
+	measure 'Remise moyenne' = AVERAGE(fact_sales[discount])
+		formatString: 0.0%
+		lineageTag: bada31cc-222d-5fc3-a18c-1c5429e4d3ae
+
+	measure 'CA par client' = DIVIDE([CA net], [Clients actifs])
+		formatString: #,0
+		lineageTag: 1d8359fb-4ed1-5fb1-8018-e4db4fc55093
+
+	measure 'Commandes par client' = DIVIDE([Commandes], [Clients actifs])
+		formatString: #,0.0
+		lineageTag: 3d3a63fe-589d-58b4-b8d2-3acfcc37e72b
+
+	measure 'Part du CA' = DIVIDE([CA net], CALCULATE([CA net], ALLSELECTED()))
+		formatString: 0.0%
+		lineageTag: 486a02b1-19ff-5070-a0a6-df0a2d0abdd3
+
+	measure 'CA mois précédent' =
+			VAR m = MAX(dim_date[mois_index])
+			RETURN
+				CALCULATE([CA net], REMOVEFILTERS(dim_date), dim_date[mois_index] = m - 1)
+		formatString: #,0
+		lineageTag: 5b961f87-b3f0-588f-ae80-791c8d8b3824
+
+	/// Par rapport au mois précédent
+	measure 'Évolution mensuelle' =
+			VAR precedent = [CA mois précédent]
+			RETURN
+				IF(NOT ISBLANK(precedent), DIVIDE([CA net] - precedent, precedent))
+		formatString: 0.0%
+		lineageTag: 14899710-cde7-591d-a8bb-38aaa6022e6d
+
+	/// Moyenne du CA sur le mois et les deux précédents
+	measure 'Moyenne mobile 3 mois' =
+			VAR m = MAX(dim_date[mois_index])
+			VAR premier = CALCULATE(MIN(dim_date[mois_index]), REMOVEFILTERS(dim_date))
+			RETURN
+				IF(
+					m - premier >= 2 && NOT ISBLANK([CA net]),
+					DIVIDE(
+						CALCULATE([CA net], REMOVEFILTERS(dim_date), dim_date[mois_index] > m - 3 && dim_date[mois_index] <= m),
+						3
+					)
+				)
+		formatString: #,0
+		lineageTag: 3d3c3c23-7bf1-58ac-876b-62ec580fe66a
+
+	/// Dernière année sélectionnée par rapport à la précédente
+	measure 'Évolution annuelle' =
+			VAR a = MAX(dim_date[year])
+			VAR ca = CALCULATE([CA net], REMOVEFILTERS(dim_date), dim_date[year] = a)
+			VAR precedent = CALCULATE([CA net], REMOVEFILTERS(dim_date), dim_date[year] = a - 1)
+			RETURN
+				IF(NOT ISBLANK(precedent), DIVIDE(ca - precedent, precedent))
+		formatString: 0.0%
+		lineageTag: 20f3b37d-e831-5516-be51-b965038d6dc5
+
+	column order_id
+		dataType: int64
+		isHidden
+		lineageTag: 41c1e71c-6a0b-5192-b60f-b79a9fe8d0f4
+		summarizeBy: none
+		sourceColumn: order_id
+
+		annotation SummarizationSetBy = User
+
+	column date_key
+		dataType: int64
+		isHidden
+		lineageTag: 95e8d015-39bd-5763-906e-a0048387b4be
+		summarizeBy: none
+		sourceColumn: date_key
+
+		annotation SummarizationSetBy = User
+
+	column customer_key
+		dataType: int64
+		isHidden
+		lineageTag: cc0362a0-ffc1-558b-bfd1-f8ed8ddaa721
+		summarizeBy: none
+		sourceColumn: customer_key
+
+		annotation SummarizationSetBy = User
+
+	column product_key
+		dataType: int64
+		isHidden
+		lineageTag: 810693aa-f366-5324-accd-333d79630d7b
+		summarizeBy: none
+		sourceColumn: product_key
+
+		annotation SummarizationSetBy = User
+
+	column channel
+		dataType: string
+		isHidden
+		lineageTag: 668db8c2-a615-5a59-8a54-72e9a9f48129
+		summarizeBy: none
+		sourceColumn: channel
+
+		annotation SummarizationSetBy = User
+
+	column quantity
+		dataType: int64
+		isHidden
+		lineageTag: c1060350-d878-52f7-ac91-2a9d29ed31fe
+		summarizeBy: none
+		sourceColumn: quantity
+
+		annotation SummarizationSetBy = User
+
+	column unit_price
+		dataType: double
+		formatString: #,0.00
+		lineageTag: af6d075b-140a-5a61-b545-76ffa398ae5b
+		summarizeBy: none
+		sourceColumn: unit_price
+
+		annotation SummarizationSetBy = User
+
+	column discount
+		dataType: double
+		isHidden
+		formatString: 0%
+		lineageTag: f73bd4c3-421d-587d-9995-d49c7593dcd7
+		summarizeBy: none
+		sourceColumn: discount
+
+		annotation SummarizationSetBy = User
+
+	column net_revenue
+		dataType: double
+		isHidden
+		lineageTag: d3059bd5-1fe4-5056-9878-be36db9604f5
+		summarizeBy: none
+		sourceColumn: net_revenue
+
+		annotation SummarizationSetBy = User
+
+	column canal
+		dataType: string
+		lineageTag: 3f6b7600-e319-5592-a1de-705a7b789c15
+		summarizeBy: none
+		sourceColumn: canal
+
+		annotation SummarizationSetBy = User
+
+	column remise
+		dataType: string
+		sortByColumn: discount
+		lineageTag: 3f7d97d8-6590-511d-ab18-6bee15a90d89
+		summarizeBy: none
+		sourceColumn: remise
+
+		annotation SummarizationSetBy = User
+
+	partition fact_sales = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(File.Contents(DossierProjet & "\outputs\powerbi\fact_sales.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+					Entetes = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+					Types = Table.TransformColumnTypes(Entetes, {{"order_id", Int64.Type}, {"date_key", Int64.Type}, {"customer_key", Int64.Type}, {"product_key", Int64.Type}, {"channel", type text}, {"quantity", Int64.Type}, {"unit_price", type number}, {"discount", type number}, {"net_revenue", type number}}, "en-US"),
+					Canal = Table.AddColumn(Types, "canal", each if [channel] = "web" then "Web" else if [channel] = "store" then "Magasin" else "Mobile", type text),
+					Remise = Table.AddColumn(Canal, "remise", each Text.From(Number.Round([discount] * 100), "en-US") & " %", type text)
+				in
+					Remise
+
+	annotation PBI_ResultType = Table

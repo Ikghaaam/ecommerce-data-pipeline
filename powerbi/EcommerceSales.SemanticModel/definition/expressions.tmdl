@@ -1,0 +1,5 @@
+/// Dossier racine du projet (mis à jour par run_pipeline.py)
+expression DossierProjet = "C:\Users\LENOVO\Downloads\ecommerce-data-pipeline-main" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 8de1a371-deee-5065-aec3-25afa5b950c0
+
+	annotation PBI_ResultType = Text

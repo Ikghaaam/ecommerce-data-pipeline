@@ -19,3 +19,6 @@ reports/
 venv/
 .env/
 
+# Power BI (fichiers locaux)
+**/.pbi/localSettings.json
+**/.pbi/cache.abf

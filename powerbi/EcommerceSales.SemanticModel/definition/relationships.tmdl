@@ -1,0 +1,11 @@
+relationship f472455c-b673-550d-9fd7-e2e9fa604a5c
+	fromColumn: fact_sales.date_key
+	toColumn: dim_date.date_key
+
+relationship 2255aa7c-672c-5d32-88c4-0df4feaf74d1
+	fromColumn: fact_sales.customer_key
+	toColumn: dim_customer.customer_key
+
+relationship 0c376903-e3d5-5409-a1dc-01fac21dabca
+	fromColumn: fact_sales.product_key
+	toColumn: dim_product.product_key

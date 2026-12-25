@@ -1,0 +1,71 @@
+table rapprochement
+	lineageTag: 170e9c99-72d6-5043-b4ff-73829802b62e
+
+	measure 'Lignes brutes' = SUM(rapprochement[raw_rows])
+		formatString: #,0
+		lineageTag: 21f663e4-e9fb-52a3-a88f-9228f55473e7
+
+	measure 'Lignes chargées' = SUM(rapprochement[loaded_rows])
+		formatString: #,0
+		lineageTag: 627ea9f9-a7a8-5e33-9589-7333fddfc259
+
+	/// Lignes mises en quarantaine
+	measure 'Lignes rejetées' = SUM(rapprochement[rejected_rows])
+		formatString: #,0
+		lineageTag: 7d74a2d0-ad7b-590f-b89e-2e9facc78877
+
+	measure 'Doublons retirés' = SUM(rapprochement[exact_duplicates_removed])
+		formatString: #,0
+		lineageTag: b882025d-fa99-52f9-b935-816fbd6af364
+
+	measure 'Taux de chargement' = DIVIDE([Lignes chargées], [Lignes brutes])
+		formatString: 0.0%
+		lineageTag: 73aa87ee-1d3d-59d5-8425-304f2ac9ce5e
+
+	column raw_rows
+		dataType: int64
+		isHidden
+		lineageTag: 4c13b2e9-eebb-5118-8888-53f90280305e
+		summarizeBy: none
+		sourceColumn: raw_rows
+
+		annotation SummarizationSetBy = User
+
+	column exact_duplicates_removed
+		dataType: int64
+		isHidden
+		lineageTag: b28f8d96-efd0-5768-a6b5-b6ab8892c96c
+		summarizeBy: none
+		sourceColumn: exact_duplicates_removed
+
+		annotation SummarizationSetBy = User
+
+	column rejected_rows
+		dataType: int64
+		isHidden
+		lineageTag: 44b49a4a-365c-536d-bb44-f6a1e4645f39
+		summarizeBy: none
+		sourceColumn: rejected_rows
+
+		annotation SummarizationSetBy = User
+
+	column loaded_rows
+		dataType: int64
+		isHidden
+		lineageTag: 2fef7843-6647-5127-8fcf-9f5d536a5160
+		summarizeBy: none
+		sourceColumn: loaded_rows
+
+		annotation SummarizationSetBy = User
+
+	partition rapprochement = m
+		mode: import
+		source =
+				let
+					Source = Json.Document(File.Contents(DossierProjet & "\reports\reconciliation.json"), 65001),
+					Ligne = Table.FromRecords({Source}),
+					Types = Table.TransformColumnTypes(Ligne, {{"raw_rows", Int64.Type}, {"exact_duplicates_removed", Int64.Type}, {"rejected_rows", Int64.Type}, {"loaded_rows", Int64.Type}})
+				in
+					Types
+
+	annotation PBI_ResultType = Table

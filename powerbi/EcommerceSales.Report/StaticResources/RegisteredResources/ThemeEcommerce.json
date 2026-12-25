@@ -1,0 +1,14 @@
+{
+  "name": "ThemeEcommerce",
+  "dataColors": [
+    "#2F6F9F",
+    "#E08A1E",
+    "#3A9A6B",
+    "#B44A6A",
+    "#7A6BB0",
+    "#5B6B7A"
+  ],
+  "background": "#FFFFFF",
+  "foreground": "#1D2733",
+  "tableAccent": "#2F6F9F"
+}

@@ -14,6 +14,12 @@ Ce projet met en place une chaîne automatisée qui :
 3. **Transforme et charge** les données saines dans un **Data Warehouse en étoile** (`fact_sales`, `dim_customer`, `dim_product`, `dim_date`).
 4. **Génère** des métriques business clés (CA net, segmentation RFM, analyses de canaux) et un tableau de bord de restitution.
 
+## Aperçu du rapport Power BI
+
+![Vue d'ensemble des ventes](images/powerbi-vue-ensemble.png)
+
+![Contrôles de qualité des données](images/powerbi-qualite.png)
+
 ---
 
 ##  Architecture du Pipeline
@@ -37,7 +43,8 @@ Ce projet met en place une chaîne automatisée qui :
    └── fact_sales
          │
          ├───▶ [ SQL Analytics (sql/analysis.sql) ]
-         └───▶ [ Dashboard de Restitution (outputs/) ]
+         ├───▶ [ Dashboard de Restitution (outputs/) ]
+         └───▶ [ Rapport Power BI (powerbi/) ]
 ```
 
 ---
@@ -47,7 +54,7 @@ Ce projet met en place une chaîne automatisée qui :
 ### 1. Prérequis et installation
 
 ```bash
-git clone https://github.com/VOTRE_COMPTE/ecommerce-data-pipeline.git
+git clone https://github.com/Ikghaaam/ecommerce-data-pipeline.git
 cd ecommerce-data-pipeline
 pip install -r requirements.txt
 ```
@@ -63,8 +70,21 @@ Le script exécute successivement :
 - L'audit qualité et l'isolation des rejets
 - Le chargement dans l'entrepôt SQLite
 - Le calcul des métriques et la génération du tableau de bord (`outputs/dashboard.html`)
+- La configuration du rapport Power BI (`powerbi/EcommerceSales.pbip`)
 
-### 3. Lancer les tests unitaires
+### 3. Ouvrir le rapport Power BI
+
+Prérequis : Power BI Desktop (Windows), version récente.
+
+1. Exécuter `python run_pipeline.py` : le script crée les CSV et enregistre le chemin du projet dans le rapport.
+2. Ouvrir `powerbi/EcommerceSales.pbip`.
+3. Cliquer sur **Actualiser** pour charger les données.
+
+Le rapport contient 4 pages : vue d'ensemble, clients (RFM), produits et canaux, qualité des données.
+
+Si les fichiers sont introuvables, corriger le paramètre `DossierProjet` dans *Transformer les données > Modifier les paramètres*.
+
+### 4. Lancer les tests unitaires
 
 ```bash
 pytest -v
@@ -88,6 +108,7 @@ pytest -v
   * Analyse RFM (Récence, Fréquence, Montant) pour segmenter la base client.
   * Analyse de performance par canal de vente (Web vs Magasin).
   * Visualisation globale générée dans `outputs/dashboard.html`.
+  * Rapport Power BI interactif : modèle en étoile, 20 mesures DAX, filtres par année, canal et catégorie.
 
 ---
 
@@ -97,6 +118,7 @@ pytest -v
 ├── .github/workflows/ci.yml   # Intégration continue (tests automatiques)
 ├── data/                      # Données brutes, base SQLite et quarantaine (ignoré par Git)
 ├── outputs/                   # Tableaux de bord et exports analytiques (ignoré par Git)
+├── powerbi/                   # Rapport Power BI (projet .pbip : modèle et 4 pages)
 ├── reports/                   # Rapports de qualité des données (ignoré par Git)
 ├── sql/
 │   ├── schema.sql             # Définition DDL du schéma en étoile
@@ -107,7 +129,8 @@ pytest -v
 │   ├── validate.py            # Règles d'intégrité et validation
 │   ├── etl.py                 # Extraction, transformation et chargement
 │   ├── analysis.py            # Calculs statistiques et segmentation RFM
-│   └── dashboard.py           # Assemblage du rapport de bord
+│   ├── dashboard.py           # Assemblage du rapport de bord
+│   └── powerbi.py             # Chemin du projet dans le rapport Power BI
 ├── tests/                     # Tests unitaires pytest
 ├── requirements.txt           # Dépendances Python
 └── run_pipeline.py            # Point d'entrée principal

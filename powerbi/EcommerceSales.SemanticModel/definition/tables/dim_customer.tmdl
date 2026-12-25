@@ -1,0 +1,65 @@
+table dim_customer
+	lineageTag: 5cb94513-4bd4-59ec-8f3d-cc20a9bba813
+
+	column customer_key
+		dataType: int64
+		isHidden
+		isKey
+		lineageTag: 44916376-ebae-5e7a-9e50-f1e75ec59557
+		summarizeBy: none
+		sourceColumn: customer_key
+
+		annotation SummarizationSetBy = User
+
+	column customer_name
+		dataType: string
+		lineageTag: e96cef29-e5d9-5b4d-bab3-e391c0581a86
+		summarizeBy: none
+		sourceColumn: customer_name
+
+		annotation SummarizationSetBy = User
+
+	column city
+		dataType: string
+		dataCategory: City
+		lineageTag: aa95e6c7-bb91-5b83-a419-0a3d34de315a
+		summarizeBy: none
+		sourceColumn: city
+
+		annotation SummarizationSetBy = User
+
+	column signup_date
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: f2439563-1645-59d6-bde9-482ecbacbdab
+		summarizeBy: none
+		sourceColumn: signup_date
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column segment
+		dataType: string
+		lineageTag: 0c8c8191-e71c-5972-81db-332a33a98361
+		summarizeBy: none
+		sourceColumn: segment
+
+		annotation SummarizationSetBy = User
+
+	partition dim_customer = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(File.Contents(DossierProjet & "\outputs\powerbi\dim_customer.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+					Entetes = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+					Types = Table.TransformColumnTypes(Entetes, {{"customer_key", Int64.Type}, {"customer_name", type text}, {"city", type text}, {"signup_date", type date}}, "en-US"),
+					RfmBrut = Table.PromoteHeaders(Csv.Document(File.Contents(DossierProjet & "\outputs\rfm_segments.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]), [PromoteAllScalars=true]),
+					Rfm = Table.TransformColumnTypes(Table.SelectColumns(RfmBrut, {"customer_key", "segment"}), {{"customer_key", Int64.Type}, {"segment", type text}}, "en-US"),
+					Jointure = Table.NestedJoin(Types, {"customer_key"}, Rfm, {"customer_key"}, "rfm", JoinKind.LeftOuter),
+					Segment = Table.ExpandTableColumn(Jointure, "rfm", {"segment"}, {"segment"}),
+					SegmentFinal = Table.ReplaceValue(Segment, null, "Sans commande", Replacer.ReplaceValue, {"segment"})
+				in
+					SegmentFinal
+
+	annotation PBI_ResultType = Table
